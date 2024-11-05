@@ -1,0 +1,81 @@
+package com.gec.anan.driver.controller;
+
+import com.gec.anan.common.login.AnanLogin;
+import com.gec.anan.common.result.Result;
+import com.gec.anan.common.util.AuthContextHolder;
+import com.gec.anan.driver.service.DriverService;
+import com.gec.anan.model.form.driver.DriverFaceModelForm;
+import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
+import com.gec.anan.model.vo.driver.DriverAuthInfoVo;
+import com.gec.anan.model.vo.driver.DriverLoginVo;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+@Slf4j
+@Tag(name = "司机API接口管理")
+@RestController
+@RequestMapping(value="/driver")
+@SuppressWarnings({"unchecked", "rawtypes"})
+public class DriverController {
+	@Autowired
+    private DriverService driverService;
+
+    @Operation(summary = "司机登录接口api")
+    @GetMapping("/login/{code}")
+    public Result<String> login(@PathVariable("code")String code){
+        return Result.ok(driverService.login(code));
+    }
+
+
+//    @Operation(summary = "司机登录接口api")
+//    @GetMapping("/login/{code}")
+//    public Result<String> Login(@PathVariable String code){
+//        return Result.ok(driverService.login(code));
+//    }
+
+    //登陆校验
+    @Operation(summary = "获取司机登录信息")
+    @AnanLogin
+    @GetMapping("/getDriverLoginInfo")
+    public Result<DriverLoginVo> getDriverLoginInfo(){
+        Long driverId = AuthContextHolder.getUserId();
+        return Result.ok(driverService.getDriverLoginInfo(driverId));
+
+    }
+//    @AnanLogin
+//    @GetMapping("/getDriverLoginInfo")
+//    public Result<DriverLoginVo> getDriverLoginInfo(){
+//        Long userId = AuthContextHolder.getUserId();
+//        return Result.ok(driverService.getDriverLoginInfo(userId));
+//    }
+
+    @Operation(summary = "司机认证登录")
+    @AnanLogin
+    @GetMapping("/getDriverAuthInfo")
+    public Result<DriverAuthInfoVo> getDriverAuthInfo(){
+        Long driverId = AuthContextHolder.getUserId();
+        return Result.ok(driverService.getDriverAuthInfo(driverId));
+    }
+
+    @Operation(summary = "更新司机认证信息")
+    @AnanLogin
+    @PostMapping("/updateDriverAuthInfo")
+    public Result<Boolean> updateDriverAuthInfo(@RequestBody UpdateDriverAuthInfoForm updateDriverAuthInfoForm) {
+        updateDriverAuthInfoForm.setDriverId(AuthContextHolder.getUserId());
+        return Result.ok(driverService.updateDriverAuthInfo(updateDriverAuthInfoForm));
+    }
+
+
+    @Operation(summary = "创建司机人脸模型")
+    @AnanLogin//登陆校验
+    @PostMapping("/creatDriverFaceModel")
+    public Result<Boolean> creatDriverFaceModel(@RequestBody DriverFaceModelForm driverFaceModelForm){
+        Long customerId = AuthContextHolder.getUserId();
+        driverFaceModelForm.setDriverId(customerId);
+        return Result.ok(driverService.creatDriverFaceModel(driverFaceModelForm));
+    }
+}
+

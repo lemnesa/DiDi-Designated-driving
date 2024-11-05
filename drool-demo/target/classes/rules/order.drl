@@ -1,0 +1,30 @@
+import com.gec.pojo.Order
+
+rule "order_rule_1"
+    when
+        $order:Order(amout<100)
+        then
+            $order.setScore(0);
+              System.out.println("成功匹配到规则1：不加分");
+         end
+
+rule "order_rule_2"
+    when
+        $order:Order(amout>100&&amout<500)
+        then $order.setScore(100);
+          System.out.println("成功匹配到规则2： 加100分");
+        end
+
+rule "order_rule_3"
+    when
+        $order:Order(amout>500&&amout<1000)
+        then $order.setScore(500);
+          System.out.println("成功匹配到规则3： 加500分");
+        end
+
+rule "order_rule_4"
+    when
+        $order:Order(amout>1000)
+        then $order.setScore(1000);
+          System.out.println("成功匹配到规则4：加1000分");
+        end
