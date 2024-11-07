@@ -4,6 +4,7 @@ import com.gec.anan.common.login.AnanLogin;
 import com.gec.anan.common.result.Result;
 import com.gec.anan.common.util.AuthContextHolder;
 import com.gec.anan.driver.service.DriverService;
+import com.gec.anan.model.entity.driver.DriverSet;
 import com.gec.anan.model.form.driver.DriverFaceModelForm;
 import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
 import com.gec.anan.model.vo.driver.DriverAuthInfoVo;
@@ -77,5 +78,7 @@ public class DriverController {
         driverFaceModelForm.setDriverId(customerId);
         return Result.ok(driverService.creatDriverFaceModel(driverFaceModelForm));
     }
+
+
 }
 

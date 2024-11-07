@@ -255,4 +255,13 @@ public class DriverInfoServiceImpl extends ServiceImpl<DriverInfoMapper, DriverI
         }
         return true;
     }
+
+    @Override
+    public DriverSet getDriverSet(Long driverId) {
+        //根据driverId查询司机的个人设置
+        LambdaQueryWrapper<DriverSet> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(DriverSet::getDriverId,driverId);
+        DriverSet driverSet = driverSetMapper.selectOne(queryWrapper);
+        return driverSet;
+    }
 }

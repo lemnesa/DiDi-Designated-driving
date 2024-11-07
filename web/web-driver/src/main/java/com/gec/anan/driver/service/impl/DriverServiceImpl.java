@@ -6,6 +6,7 @@ import com.gec.anan.common.result.Result;
 import com.gec.anan.common.result.ResultCodeEnum;
 import com.gec.anan.driver.client.DriverInfoFeignClient;
 import com.gec.anan.driver.service.DriverService;
+import com.gec.anan.model.entity.driver.DriverSet;
 import com.gec.anan.model.form.driver.DriverFaceModelForm;
 import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
 import com.gec.anan.model.vo.driver.DriverAuthInfoVo;
@@ -99,4 +100,6 @@ public class DriverServiceImpl implements DriverService {
         Result<Boolean> booleanResult = client.creatDriverFaceModel(driverFaceModelForm);
         return booleanResult.getData();
     }
+
+
 }

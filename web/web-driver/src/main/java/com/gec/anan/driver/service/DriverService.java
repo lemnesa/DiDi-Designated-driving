@@ -1,5 +1,6 @@
 package com.gec.anan.driver.service;
 
+import com.gec.anan.model.entity.driver.DriverSet;
 import com.gec.anan.model.form.driver.DriverFaceModelForm;
 import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
 import com.gec.anan.model.vo.driver.DriverAuthInfoVo;
@@ -17,4 +18,5 @@ public interface DriverService {
     Boolean updateDriverAuthInfo(UpdateDriverAuthInfoForm updateDriverAuthInfoForm);
 
     Boolean creatDriverFaceModel(DriverFaceModelForm driverFaceModelForm);
+
 }

@@ -13,6 +13,7 @@
         <module name="service-customer-client" />
         <module name="service-customer" />
         <module name="service-order-client" />
+        <module name="drool" />
         <module name="service-order" />
         <module name="service-rules-client" />
         <module name="service-mq" />
@@ -39,6 +40,7 @@
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="drool" target="17" />
       <module name="drool-demo" target="17" />
       <module name="drools-demo" target="17" />
     </bytecodeTargetLevel>
@@ -48,6 +50,7 @@
       <module name="anan-parent" options="" />
       <module name="common-log" options="-parameters" />
       <module name="common-util" options="-parameters" />
+      <module name="drool" options="-parameters" />
       <module name="drool-demo" options="-parameters" />
       <module name="drools-demo" options="-parameters" />
       <module name="model" options="-parameters" />

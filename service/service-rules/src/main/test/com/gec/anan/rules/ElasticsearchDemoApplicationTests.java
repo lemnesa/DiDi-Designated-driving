@@ -32,7 +32,9 @@ class ElasticsearchDemoApplicationTests {
         KieSession kieSession = kieContainer.newKieSession();
 
         FeeRuleResponse feeRuleResponse = new FeeRuleResponse();
-        kieSession.setGlobal("feeRuleResponse", feeRuleResponse);
+        kieSession.setGlobal("feeRuleResponse",feeRuleResponse);
+//        FeeRuleResponse feeRuleResponse = new FeeRuleResponse();
+//        kieSession.setGlobal("feeRuleResponse", feeRuleResponse);
         // 设置订单对象
         kieSession.insert(feeRuleRequest);
         // 触发规则

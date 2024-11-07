@@ -16,7 +16,7 @@ public class DroolConfig {
     private static final KieServices kieServices = KieServices.Factory.get();
 
     //配置文件的路劲
-    private static final String RULES_CUSTOMER_RULES_DRL = "rules/FeeRule.drl.bak";
+    private static final String RULES_CUSTOMER_RULES_DRL = "rules/FeeRule.drl";
 
     @Bean
     public KieContainer kieContainer() {

@@ -22,7 +22,7 @@
         <module>web</module>
         <module>server-gateway</module>
         <module>service-client</module>
-        <module>drool-demo</module>
+        <module>drool</module>
     </modules>
 
     <properties>

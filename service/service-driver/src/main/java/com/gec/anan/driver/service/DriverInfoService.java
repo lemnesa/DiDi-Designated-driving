@@ -2,6 +2,7 @@ package com.gec.anan.driver.service;
 
 import com.gec.anan.model.entity.driver.DriverInfo;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.gec.anan.model.entity.driver.DriverSet;
 import com.gec.anan.model.form.driver.DriverFaceModelForm;
 import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
 import com.gec.anan.model.form.map.UpdateDriverLocationForm;
@@ -20,4 +21,6 @@ public interface DriverInfoService extends IService<DriverInfo> {
     Boolean updateDriverAuthInfo(UpdateDriverAuthInfoForm updateDriverAuthInfoForm);
 
     Boolean creatDriverFaceModel(DriverFaceModelForm driverFaceModelForm);
+
+    DriverSet getDriverSet(Long driverId);
 }

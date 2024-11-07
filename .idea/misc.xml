@@ -10,6 +10,7 @@
     <option name="ignoredFiles">
       <set>
         <option value="$PROJECT_DIR$/drool-demo/pom.xml" />
+        <option value="$PROJECT_DIR$/drool/pom.xml" />
         <option value="$PROJECT_DIR$/drools-demo/pom.xml" />
       </set>
     </option>

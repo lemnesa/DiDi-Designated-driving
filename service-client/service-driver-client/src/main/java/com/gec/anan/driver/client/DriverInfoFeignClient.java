@@ -1,6 +1,7 @@
 package com.gec.anan.driver.client;
 
 import com.gec.anan.common.result.Result;
+import com.gec.anan.model.entity.driver.DriverSet;
 import com.gec.anan.model.form.driver.DriverFaceModelForm;
 import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
 import com.gec.anan.model.form.map.UpdateDriverLocationForm;
@@ -41,4 +42,11 @@ public interface DriverInfoFeignClient {
     @PostMapping("/driver/info/creatDriverFaceModel")
     public Result<Boolean> creatDriverFaceModel(@RequestBody DriverFaceModelForm driverFaceModelForm);
 
+    /**
+     * 获取司机设置信息
+     * @param driverId
+     * @return
+     */
+    @GetMapping("/driver/info/getDriverSet/{driverId}")
+    public Result<DriverSet> getDriverSet(@PathVariable("driverId")Long driverId);
 }

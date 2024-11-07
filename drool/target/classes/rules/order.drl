@@ -1,0 +1,34 @@
+
+import com.gec.Order
+
+rule "1"
+    when
+    $order:Order(amout<100)
+    then
+       $order.setScore(0);
+//       $order.setAmout(120); 内置方法 update，更新并重新匹配规则
+//       update($order)
+
+        Order order = new Order();
+        order.setAmout(520);
+        insert(order);//内置方法insert，插入并重新匹配规则
+
+        retract($order);//内置方法retract，删除并重新匹配规则
+     System.out.println("消费小于100，没有赠送积分");
+     end
+
+rule "2"
+    when
+        $order:Order(amout>100&&amout<500)
+    then
+        $order.setScore(100);
+        System.out.println("赠送100积分");
+     end
+
+     rule "3"
+         when
+             $order:Order(amout>500)
+         then
+             $order.setScore(500);
+             System.out.println("赠送500积分");
+          end
