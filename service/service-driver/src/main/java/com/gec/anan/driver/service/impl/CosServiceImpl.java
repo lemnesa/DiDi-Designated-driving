@@ -1,11 +1,12 @@
 package com.gec.anan.driver.service.impl;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.nacos.shaded.io.grpc.Metadata;
+import com.gec.anan.common.execption.AnanException;
+import com.gec.anan.common.result.ResultCodeEnum;
 import com.gec.anan.driver.config.TencentCloudProperties;
+import com.gec.anan.driver.service.CiService;
 import com.gec.anan.driver.service.CosService;
 import com.gec.anan.model.vo.driver.CosUploadVo;
-import com.mysql.cj.protocol.PacketReceivedTimeHolder;
 import com.qcloud.cos.COSClient;
 import com.qcloud.cos.ClientConfig;
 import com.qcloud.cos.auth.BasicCOSCredentials;
@@ -14,13 +15,9 @@ import com.qcloud.cos.http.HttpMethodName;
 import com.qcloud.cos.http.HttpProtocol;
 import com.qcloud.cos.model.*;
 import com.qcloud.cos.region.Region;
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.nio.protocol.BasicAsyncResponseConsumer;
-import org.bouncycastle.util.encoders.UTF8;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -37,6 +34,9 @@ public class CosServiceImpl implements CosService {
 
     @Autowired
     private TencentCloudProperties tencentCloudProperties;
+
+    @Autowired
+    private CiService ciService;
 
     public COSClient getPrivateCOSClient() {
         //1.初始化客户信息
@@ -82,7 +82,14 @@ public class CosServiceImpl implements CosService {
         PutObjectResult putObjectResult = cosClient.putObject(putObjectRequest);
         //记录日志
         log.info("上传的文件请求："+ JSON.toJSONString(putObjectResult));
-        cosClient.shutdown();
+
+        //ci数据万象图片审核
+        Boolean imageAuditing = ciService.imageAuditing(upLoadPath);
+        if(!imageAuditing){
+            cosClient.deleteObject(tencentCloudProperties.getBucketPrivate(), upLoadPath);
+            throw new AnanException(ResultCodeEnum.IMAGE_AUDITION_FAIL);
+        }
+
 
         //3.返回CosUploadVo对象
         CosUploadVo cosUploadVo = new CosUploadVo();

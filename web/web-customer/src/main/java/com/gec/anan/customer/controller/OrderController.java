@@ -1,15 +1,28 @@
 package com.gec.anan.customer.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.gec.anan.common.login.AnanLogin;
 import com.gec.anan.common.result.Result;
+import com.gec.anan.common.util.AuthContextHolder;
 import com.gec.anan.customer.service.OrderService;
 import com.gec.anan.model.entity.order.OrderInfo;
 import com.gec.anan.model.form.customer.ExpectOrderForm;
 import com.gec.anan.model.form.customer.SubmitOrderForm;
+import com.gec.anan.model.form.map.CalculateDrivingLineForm;
 import com.gec.anan.model.form.order.OrderInfoForm;
+import com.gec.anan.model.form.payment.CreateWxPaymentForm;
+import com.gec.anan.model.form.payment.PaymentInfoForm;
+import com.gec.anan.model.vo.base.PageVo;
 import com.gec.anan.model.vo.customer.ExpectOrderVo;
+import com.gec.anan.model.vo.driver.DriverInfoVo;
+import com.gec.anan.model.vo.map.DrivingLineVo;
+import com.gec.anan.model.vo.map.OrderLocationVo;
+import com.gec.anan.model.vo.map.OrderServiceLastLocationVo;
 import com.gec.anan.model.vo.order.CurrentOrderInfoVo;
+import com.gec.anan.model.vo.order.OrderInfoVo;
+import com.gec.anan.model.vo.payment.WxPrepayVo;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.weaver.ast.Or;
@@ -26,13 +39,12 @@ public class OrderController {
     private OrderService orderService;
 
 
-    @Operation(summary = "乘客订单")
+    @Operation(summary = "乘客端查询最新的乘客订单")
     @AnanLogin
     @GetMapping("/searchCustomerCurrentOrder")
     public Result<CurrentOrderInfoVo> searchCustomerCurrentOrder(){
-        CurrentOrderInfoVo currentOrderInfoVo = new CurrentOrderInfoVo();
-        currentOrderInfoVo.setIsHasCurrentOrder(false);
-        return Result.ok(currentOrderInfoVo);
+        Long customerId = AuthContextHolder.getUserId();
+        return Result.ok(orderService.searchCustomerCurrentOrder(customerId));
     }
 
     @Operation(summary = "预估订单费用")
@@ -46,6 +58,10 @@ public class OrderController {
     @AnanLogin
     @PostMapping("/submitOrder")
     public Result<Long> submitOrder(@RequestBody SubmitOrderForm submitOrderForm){
+        Long customerId = AuthContextHolder.getUserId();
+        System.out.println("乘客的id："+customerId);
+        System.out.println("乘客提交的订单表信息："+ JSON.toJSONString(submitOrderForm));
+        submitOrderForm.setCustomerId(customerId);
         return Result.ok(orderService.submitOrder(submitOrderForm));
     }
 
@@ -56,6 +72,73 @@ public class OrderController {
         return Result.ok(orderService.getOrderStatus(orderId));
     }
 
+    @Operation(summary = "乘客端根据订单id获取订单信息")
+    @AnanLogin
+    @GetMapping("/getOrderInfo/{orderId}")
+    public Result<OrderInfoVo> getOrderInfo(@PathVariable Long orderId){
+        Long customerId = AuthContextHolder.getUserId();
+        return Result.ok(orderService.getOrderInfo(orderId,customerId));
+    }
 
+
+    @Operation(summary = "根据订单id获取司机基本信息")
+    @AnanLogin
+    @GetMapping("/getDriverInfo/{orderId}")
+    public Result<DriverInfoVo> getDriverInfo(@PathVariable Long orderId) {
+        Long customerId = AuthContextHolder.getUserId();
+        return Result.ok(orderService.getDriverInfo(orderId, customerId));
+    }
+
+    @Operation(summary = "司机赶往代驾起始点：获取订单经纬度位置")
+    @AnanLogin
+    @GetMapping("/getCacheOrderLocation/{orderId}")
+    public Result<OrderLocationVo> getOrderLocation(@PathVariable Long orderId) {
+        return Result.ok(orderService.getCacheOrderLocation(orderId));
+    }
+
+    @Operation(summary = "计算最佳驾驶线路")
+    @AnanLogin
+    @PostMapping("/calculateDrivingLine")
+    public Result<DrivingLineVo> calculateDrivingLine(@RequestBody CalculateDrivingLineForm calculateDrivingLineForm) {
+        return Result.ok(orderService.calculateDrivingLine(calculateDrivingLineForm));
+    }
+
+    @Operation(summary = "代驾服务：获取订单服务最后一个位置信息")
+    @AnanLogin
+    @GetMapping("/getOrderServiceLastLocation/{orderId}")
+    public Result<OrderServiceLastLocationVo>getOrderServiceLastLocation(@PathVariable Long orderId){
+        return Result.ok(orderService.getOrderServiceLastLocation(orderId));
+    }
+
+    //查询我的订单
+    @Operation(summary = "获取乘客订单分页列表")
+    @AnanLogin
+    @GetMapping("findCustomerOrderPage/{page}/{limit}")
+    public Result<PageVo> findCustomerOrderPage(
+            @Parameter(name = "page", description = "当前页码", required = true)
+            @PathVariable Long page,
+
+            @Parameter(name = "limit", description = "每页记录数", required = true)
+            @PathVariable Long limit) {
+        Long customerId = AuthContextHolder.getUserId();
+        PageVo pageVo = orderService.findCustomerOrderPage(customerId, page, limit);
+        return Result.ok(pageVo);
+    }
+
+    @Operation(summary = "创建微信支付")
+    @AnanLogin
+    @PostMapping("/createWxPayment")
+    public Result<WxPrepayVo> createWxPayment(@RequestBody CreateWxPaymentForm createWxPaymentForm) {
+        Long customerId = AuthContextHolder.getUserId();
+        createWxPaymentForm.setCustomerId(customerId);
+        return Result.ok(orderService.createWxPayment(createWxPaymentForm));
+    }
+
+    @Operation(summary = "支付状态查询")
+    @AnanLogin
+    @GetMapping("/queryPayStatus/{orderNo}")
+    public Result<Boolean>queryPayStatus(@PathVariable String orderNo){
+        return Result.ok(orderService.queryPayStatus(orderNo));
+    }
 }
 

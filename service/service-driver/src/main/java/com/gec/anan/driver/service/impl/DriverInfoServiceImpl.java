@@ -8,21 +8,16 @@ import com.gec.anan.common.constant.SystemConstant;
 import com.gec.anan.common.execption.AnanException;
 import com.gec.anan.common.result.ResultCodeEnum;
 import com.gec.anan.driver.config.TencentCloudProperties;
-import com.gec.anan.driver.mapper.DriverAccountMapper;
-import com.gec.anan.driver.mapper.DriverInfoMapper;
-import com.gec.anan.driver.mapper.DriverLoginLogMapper;
-import com.gec.anan.driver.mapper.DriverSetMapper;
+import com.gec.anan.driver.mapper.*;
 import com.gec.anan.driver.service.CosService;
 import com.gec.anan.driver.service.DriverInfoService;
-import com.gec.anan.model.entity.driver.DriverAccount;
-import com.gec.anan.model.entity.driver.DriverInfo;
+import com.gec.anan.model.entity.driver.*;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.gec.anan.model.entity.driver.DriverLoginLog;
-import com.gec.anan.model.entity.driver.DriverSet;
 import com.gec.anan.model.form.driver.DriverFaceModelForm;
 import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
 import com.gec.anan.model.form.map.UpdateDriverLocationForm;
 import com.gec.anan.model.vo.driver.DriverAuthInfoVo;
+import com.gec.anan.model.vo.driver.DriverInfoVo;
 import com.gec.anan.model.vo.driver.DriverLoginVo;
 import com.tencentcloudapi.common.AbstractModel;
 import com.tencentcloudapi.common.Credential;
@@ -30,11 +25,11 @@ import com.tencentcloudapi.common.exception.TencentCloudSDKException;
 import com.tencentcloudapi.common.profile.ClientProfile;
 import com.tencentcloudapi.common.profile.HttpProfile;
 import com.tencentcloudapi.iai.v20200303.IaiClient;
-import com.tencentcloudapi.iai.v20200303.models.CreatePersonRequest;
-import com.tencentcloudapi.iai.v20200303.models.CreatePersonResponse;
+import com.tencentcloudapi.iai.v20200303.models.*;
 import lombok.extern.slf4j.Slf4j;
 import me.chanjar.weixin.common.error.WxErrorException;
 import org.checkerframework.checker.units.qual.A;
+import org.joda.time.DateTime;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 @Slf4j
 @Service
@@ -64,6 +60,9 @@ public class DriverInfoServiceImpl extends ServiceImpl<DriverInfoMapper, DriverI
 
     @Autowired
     private DriverLoginLogMapper driverLoginLogMapper;
+
+    @Autowired
+    private DriverFaceRecognitionMapper driverFaceRecognitionMapper;
     @Autowired
     private CosService cosService;
 
@@ -213,7 +212,7 @@ public class DriverInfoServiceImpl extends ServiceImpl<DriverInfoMapper, DriverI
         DriverInfo driverInfo = driverInfoMapper.selectById(driverFaceModelForm.getDriverId());
 
         //2.腾讯云人脸识别的官方代码
-        try{
+        try {
             // 实例化一个认证对象，入参需要传入腾讯云账户 SecretId 和 SecretKey，此处还需注意密钥对的保密
             // 代码泄露可能会导致 SecretId 和 SecretKey 泄露，并威胁账号下所有资源的安全性。以下代码示例仅供参考，建议采用更安全的方式来使用密钥，请参见：https://cloud.tencent.com/document/product/1278/85305
             // 密钥可前往官网控制台 https://console.cloud.tencent.com/cam/capi 进行获取
@@ -229,22 +228,24 @@ public class DriverInfoServiceImpl extends ServiceImpl<DriverInfoMapper, DriverI
             // 实例化一个请求对象,每个接口都会对应一个request对象
             CreatePersonRequest req = new CreatePersonRequest();
             req.setGroupId(tencentCloudProperties.getPersionGroupId());
-            req.setGender(Long.parseLong(driverInfo.getGender()));
+            //基本信息
             req.setPersonId(String.valueOf(driverInfo.getId()));
-            req.setPersonName(driverInfo.getName());
-            req.setImage(driverFaceModelForm.getImageBase64());
+            System.out.println("建立人脸模型时候录入的driverId:" + driverInfo.getId());
+            req.setGender(Long.parseLong(driverInfo.getGender()));
             req.setQualityControl(4L);
             req.setUniquePersonControl(4L);
+            req.setPersonName(driverInfo.getName());
+            req.setImage(driverFaceModelForm.getImageBase64());
 
             // 返回的resp是一个CreatePersonResponse的实例，与请求对象对应
-            CreatePersonResponse resp  = client.CreatePerson(req);
+            CreatePersonResponse resp = client.CreatePerson(req);
             // 输出json格式的字符串回包
             System.out.println(AbstractModel.toJsonString(resp));
             //3.设置人脸faceId，更新信息
             String faceId = resp.getFaceId();
-            log.info("人脸id:【】",faceId);
-            System.out.println("获得到的人脸id:"+faceId);
-            if(StringUtils.hasText(faceId)){
+            log.info("人脸id:【】", faceId);
+            System.out.println("获得到的人脸id:" + faceId);
+            if (StringUtils.hasText(faceId)) {
 
                 driverInfo.setFaceModelId(faceId);
                 driverInfoMapper.updateById(driverInfo);
@@ -260,8 +261,150 @@ public class DriverInfoServiceImpl extends ServiceImpl<DriverInfoMapper, DriverI
     public DriverSet getDriverSet(Long driverId) {
         //根据driverId查询司机的个人设置
         LambdaQueryWrapper<DriverSet> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(DriverSet::getDriverId,driverId);
+        queryWrapper.eq(DriverSet::getDriverId, driverId);
         DriverSet driverSet = driverSetMapper.selectOne(queryWrapper);
         return driverSet;
+    }
+
+
+    @Override
+    public Boolean verifyDriverFace(DriverFaceModelForm driverFaceModelForm) {
+        //进行人脸识别
+/**
+ * 人脸验证
+ * 文档地址：
+ * https://cloud.tencent.com/document/api/867/44983
+ * https://console.cloud.tencent.com/api/explorer?Product=iai&Version=2020-03-03&Action=VerifyFace
+ *
+ * @param driverFaceModelForm
+ * @return
+ */
+        //1.先普通的照片识别
+        try {
+            // 实例化一个认证对象，入参需要传入腾讯云账户 SecretId 和 SecretKey，此处还需注意密钥对的保密
+            // 代码泄露可能会导致 SecretId 和 SecretKey 泄露，并威胁账号下所有资源的安全性。以下代码示例仅供参考，建议采用更安全的方式来使用密钥，请参见：https://cloud.tencent.com/document/product/1278/85305
+            // 密钥可前往官网控制台 https://console.cloud.tencent.com/cam/capi 进行获取
+            Credential cred = new Credential(tencentCloudProperties.getSecretId(), tencentCloudProperties.getSecretKey());
+            // 实例化一个http选项，可选的，没有特殊需求可以跳过
+            HttpProfile httpProfile = new HttpProfile();
+            httpProfile.setEndpoint("iai.tencentcloudapi.com");
+            // 实例化一个client选项，可选的，没有特殊需求可以跳过
+            ClientProfile clientProfile = new ClientProfile();
+            clientProfile.setHttpProfile(httpProfile);
+            // 实例化要请求产品的client对象,clientProfile是可选的
+            IaiClient client = new IaiClient(cred, tencentCloudProperties.getRegion(), clientProfile);
+            // 实例化一个请求对象,每个接口都会对应一个request对象
+            VerifyFaceRequest req = new VerifyFaceRequest();
+            req.setImage(driverFaceModelForm.getImageBase64());
+            req.setPersonId(String.valueOf(driverFaceModelForm.getDriverId()));
+            System.out.println("driverId:" + driverFaceModelForm.getDriverId());
+            // 返回的resp是一个VerifyFaceResponse的实例，与请求对象对应
+            VerifyFaceResponse resp = client.VerifyFace(req);
+            // 输出json格式的字符串回包
+            System.out.println(AbstractModel.toJsonString(resp));
+
+            Boolean isMatch = resp.getIsMatch();
+            System.out.println(isMatch);
+            if (isMatch) {
+                System.out.println("成功进入静态活体识别");
+                //2.照片识别成功后进行静态活体识别
+                if (this.detectLiveFace(driverFaceModelForm.getImageBase64())) {
+                    DriverFaceRecognition driverFaceRecognition = new DriverFaceRecognition();
+                    driverFaceRecognition.setDriverId(driverFaceModelForm.getDriverId());
+                    driverFaceRecognition.setFaceDate(new Date());
+                    System.out.println("静态活体人脸识别成功");
+                    //3.存入数据库中
+                    driverFaceRecognitionMapper.insert(driverFaceRecognition);
+                }
+            }
+
+        } catch (TencentCloudSDKException e) {
+            System.out.println(e.toString());
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    /**
+     * 人脸静态活体检测
+     * 文档地址：
+     * https://cloud.tencent.com/document/api/867/48501
+     * https://console.cloud.tencent.com/api/explorer?Product=iai&Version=2020-03-03&Action=DetectLiveFace
+     *
+     * @param imageBase64
+     * @return
+     */
+    private boolean detectLiveFace(String imageBase64) {
+        try {
+            // 实例化一个认证对象，入参需要传入腾讯云账户 SecretId 和 SecretKey，此处还需注意密钥对的保密
+            // 代码泄露可能会导致 SecretId 和 SecretKey 泄露，并威胁账号下所有资源的安全性。以下代码示例仅供参考，建议采用更安全的方式来使用密钥，请参见：https://cloud.tencent.com/document/product/1278/85305
+            // 密钥可前往官网控制台 https://console.cloud.tencent.com/cam/capi 进行获取
+            Credential cred = new Credential(tencentCloudProperties.getSecretId(), tencentCloudProperties.getSecretKey());
+            // 实例化一个http选项，可选的，没有特殊需求可以跳过
+            HttpProfile httpProfile = new HttpProfile();
+            httpProfile.setEndpoint("iai.tencentcloudapi.com");
+            // 实例化一个client选项，可选的，没有特殊需求可以跳过
+            ClientProfile clientProfile = new ClientProfile();
+            clientProfile.setHttpProfile(httpProfile);
+            // 实例化要请求产品的client对象,clientProfile是可选的
+            IaiClient client = new IaiClient(cred, tencentCloudProperties.getRegion(), clientProfile);
+            // 实例化一个请求对象,每个接口都会对应一个request对象
+            DetectLiveFaceRequest req = new DetectLiveFaceRequest();
+            req.setImage(imageBase64);
+            // 返回的resp是一个DetectLiveFaceResponse的实例，与请求对象对应
+            DetectLiveFaceResponse resp = client.DetectLiveFace(req);
+            // 输出json格式的字符串回包
+            System.out.println(DetectLiveFaceResponse.toJsonString(resp));
+            if (resp.getIsLiveness()) {
+                return true;
+            }
+        } catch (TencentCloudSDKException e) {
+            System.out.println(e.toString());
+        }
+        return false;
+    }
+
+    //查询司机当日是否进行人脸识别
+    @Override
+    public Boolean isFaceRecognition(Long driverId) {
+        LambdaQueryWrapper<DriverFaceRecognition> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(DriverFaceRecognition::getDriverId, driverId);
+        Long count = driverFaceRecognitionMapper.selectCount(queryWrapper);
+        return count != 0;
+    }
+
+    //更改司机的接单状态
+    @Transactional
+    @Override
+    public Boolean updateServiceStatus(Long driverId, Integer status) {
+        LambdaQueryWrapper<DriverSet> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(DriverSet::getDriverId, driverId);
+        DriverSet driverSet = new DriverSet();
+        driverSet.setServiceStatus(status);
+        driverSetMapper.update(driverSet, queryWrapper);
+        return true;
+    }
+
+    //获取司机的基本信息(头像、姓名、驾龄)
+    @Override
+    public DriverInfoVo getDriverInfo(Long driverId) {
+        DriverInfo driverInfo = this.getById(driverId);
+        DriverInfoVo driverInfoVo = new DriverInfoVo();
+        BeanUtils.copyProperties(driverInfo, driverInfoVo);
+        //驾龄
+        Integer driverLicenseAge = new DateTime().getYear() - new DateTime(driverInfo.getDriverLicenseIssueDate()).getYear() + 1;
+        driverInfoVo.setDriverLicenseAge(driverLicenseAge);
+        return driverInfoVo;
+    }
+
+    //获取司机的openid
+    @Override
+    public String getDriverOpenId(Long driverId) {
+        LambdaQueryWrapper<DriverInfo> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(DriverInfo::getId, driverId);
+        queryWrapper.select(DriverInfo::getWxOpenId);
+        DriverInfo driverInfo = driverInfoMapper.selectOne(queryWrapper);
+        return driverInfo.getWxOpenId();
     }
 }

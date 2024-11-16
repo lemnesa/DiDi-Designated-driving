@@ -109,4 +109,15 @@ public class CustomerInfoServiceImpl extends ServiceImpl<CustomerInfoMapper, Cus
         return this.updateById(customerInfo);
 
     }
+
+    //获取客户的openid
+    @Override
+    public String getCustomerOpenId(Long customerId) {
+        LambdaQueryWrapper<CustomerInfo> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(CustomerInfo::getId, customerId);
+        queryWrapper.select(CustomerInfo::getWxOpenId);
+        CustomerInfo customerInfo = customerInfoMapper.selectOne(queryWrapper);
+
+        return customerInfo.getWxOpenId();
+    }
 }

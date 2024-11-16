@@ -26,6 +26,7 @@
         <module name="service-map-client" />
         <module name="server-gateway" />
         <module name="common-util" />
+        <module name="untitled" />
         <module name="web-customer" />
         <module name="service-driver-client" />
         <module name="web-driver" />
@@ -78,6 +79,7 @@
       <module name="service-system-client" options="-parameters" />
       <module name="service-util" options="-parameters" />
       <module name="spring-security" options="-parameters" />
+      <module name="untitled" options="-parameters" />
       <module name="web-customer" options="-parameters" />
       <module name="web-driver" options="-parameters" />
       <module name="web-mgr" options="-parameters" />

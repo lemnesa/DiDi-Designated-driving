@@ -6,6 +6,7 @@ import com.gec.anan.model.form.driver.DriverFaceModelForm;
 import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
 import com.gec.anan.model.form.map.UpdateDriverLocationForm;
 import com.gec.anan.model.vo.driver.DriverAuthInfoVo;
+import com.gec.anan.model.vo.driver.DriverInfoVo;
 import com.gec.anan.model.vo.driver.DriverLoginVo;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,10 +25,11 @@ public interface DriverInfoFeignClient {
 
 
     @GetMapping("/driver/info/getDriverAuthInfo/{driverId}")
-    public Result<DriverAuthInfoVo> getDriverAuthInfo(@PathVariable("driverId")Long driverId);
+    public Result<DriverAuthInfoVo> getDriverAuthInfo(@PathVariable("driverId") Long driverId);
 
     /**
      * 更新司机认证信息
+     *
      * @param updateDriverAuthInfoForm
      * @return
      */
@@ -36,6 +38,7 @@ public interface DriverInfoFeignClient {
 
     /**
      * 创建司机人脸模型
+     *
      * @param driverFaceModelForm
      * @return
      */
@@ -44,9 +47,56 @@ public interface DriverInfoFeignClient {
 
     /**
      * 获取司机设置信息
+     *
      * @param driverId
      * @return
      */
     @GetMapping("/driver/info/getDriverSet/{driverId}")
-    public Result<DriverSet> getDriverSet(@PathVariable("driverId")Long driverId);
+    public Result<DriverSet> getDriverSet(@PathVariable("driverId") Long driverId);
+
+
+    /**
+     * 判断司机当日是否进行过人脸识别
+     *
+     * @param driverId
+     * @return
+     */
+    @GetMapping("/driver/info/isFaceRecognition/{driverId}")
+    Result<Boolean> isFaceRecognition(@PathVariable("driverId") Long driverId);
+
+    /**
+     * 验证司机人脸
+     *
+     * @param driverFaceModelForm
+     * @return
+     */
+    @PostMapping("/driver/info/verifyDriverFace")
+    Result<Boolean> verifyDriverFace(@RequestBody DriverFaceModelForm driverFaceModelForm);
+
+    /**
+     * 更新接单状态
+     * @param driverId
+     * @param status
+     * @return
+     */
+    @GetMapping("/driver/info/updateServiceStatus/{driverId}/{status}")
+    Result<Boolean> updateServiceStatus(@PathVariable("driverId") Long driverId, @PathVariable("status") Integer status);
+
+
+    /**
+     * 获取司机基本信息
+     * @param driverId
+     * @return
+     */
+    @GetMapping("/driver/info/getDriverInfo/{driverId}")
+    Result<DriverInfoVo> getDriverInfo(@PathVariable("driverId") Long driverId);
+
+    /**
+     * 获取司机OpenId
+     * @param driverId
+     * @return
+     */
+    @GetMapping("/driver/info/getDriverOpenId/{driverId}")
+    Result<String> getDriverOpenId(@PathVariable("driverId") Long driverId);
+
 }

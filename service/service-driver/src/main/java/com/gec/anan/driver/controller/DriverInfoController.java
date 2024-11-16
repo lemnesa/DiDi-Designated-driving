@@ -39,7 +39,6 @@ public class DriverInfoController {
         return Result.ok(driverInfoService.getDriverLoginInfo(driverId));
     }
 
-
     @Operation(summary = "司机认证")
     @GetMapping("/getDriverAuthInfo/{driverId}")
     public Result<DriverAuthInfoVo> getDriverAuthInfo(@PathVariable("driverId") Long driverId) {
@@ -52,7 +51,7 @@ public class DriverInfoController {
         return Result.ok(driverInfoService.updateDriverAuthInfo(updateDriverAuthInfoForm));
     }
 
-    @Operation(summary = "司机的每日人脸识别")
+    @Operation(summary = "司机的每日人脸识别接口")
     @PostMapping("/creatDriverFaceModel")
     public Result<Boolean> creatDriverFaceModel(@RequestBody DriverFaceModelForm driverFaceModelForm) {
         return Result.ok(driverInfoService.creatDriverFaceModel(driverFaceModelForm));
@@ -63,5 +62,36 @@ public class DriverInfoController {
     public Result<DriverSet> getDriverSet(@PathVariable("driverId")Long driverId){
         return Result.ok(driverInfoService.getDriverSet(driverId));
     }
+
+    @Operation(summary = "判断司机当日是否进行过人脸识别")
+    @GetMapping("/isFaceRecognition/{driverId}")
+    Result<Boolean> isFaceRecognition(@PathVariable("driverId") Long driverId) {
+        return Result.ok(driverInfoService.isFaceRecognition(driverId));
+    }
+
+    @Operation(summary = "验证司机人脸")
+    @PostMapping("/verifyDriverFace")
+    public Result<Boolean> verifyDriverFace(@RequestBody DriverFaceModelForm driverFaceModelForm) {
+        return Result.ok(driverInfoService.verifyDriverFace(driverFaceModelForm));
+    }
+
+    @Operation(summary = "更新司机的订单状态")
+    @GetMapping("/updateServiceStatus/{driverId}/{status}")
+    public Result<Boolean> updateServiceStatus(@PathVariable Long driverId,@PathVariable Integer status){
+        return Result.ok(driverInfoService.updateServiceStatus(driverId,status));
+    }
+
+    @Operation(summary = "获取司机基本信息")
+    @GetMapping("/getDriverInfo/{driverId}")
+    public Result<DriverInfoVo> getDriverInfo(@PathVariable Long driverId) {
+        return Result.ok(driverInfoService.getDriverInfo(driverId));
+    }
+
+    @Operation(summary = "获取司机OpenId")
+    @GetMapping("/getDriverOpenId/{driverId}")
+    public Result<String>getDriverOpenId(@PathVariable Long driverId){
+        return Result.ok(driverInfoService.getDriverOpenId(driverId));
+    }
+
 }
 

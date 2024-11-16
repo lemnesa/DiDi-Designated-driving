@@ -7,6 +7,7 @@ import com.gec.anan.model.form.driver.DriverFaceModelForm;
 import com.gec.anan.model.form.driver.UpdateDriverAuthInfoForm;
 import com.gec.anan.model.form.map.UpdateDriverLocationForm;
 import com.gec.anan.model.vo.driver.DriverAuthInfoVo;
+import com.gec.anan.model.vo.driver.DriverInfoVo;
 import com.gec.anan.model.vo.driver.DriverLoginVo;
 
 public interface DriverInfoService extends IService<DriverInfo> {
@@ -23,4 +24,14 @@ public interface DriverInfoService extends IService<DriverInfo> {
     Boolean creatDriverFaceModel(DriverFaceModelForm driverFaceModelForm);
 
     DriverSet getDriverSet(Long driverId);
+
+    Boolean verifyDriverFace(DriverFaceModelForm driverFaceModelForm);
+
+    Boolean isFaceRecognition(Long driverId);
+
+    Boolean updateServiceStatus(Long driverId, Integer status);
+
+    DriverInfoVo getDriverInfo(Long driverId);
+
+    String getDriverOpenId(Long driverId);
 }

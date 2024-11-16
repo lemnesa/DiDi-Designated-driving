@@ -30,4 +30,16 @@ public class CosServiceImpl implements CosService {
         }
         return result.getData();
     }
+
+    @Override
+    public CosUploadVo uploadFile(MultipartFile multipartFile, String path) {
+        Result<CosUploadVo> result = client.uploadVoResult(multipartFile, path);
+        if(result==null){
+            throw new AnanException(result.getCode(), result.getMessage());
+        }
+        if(result.getData()==null){
+            throw new AnanException(ResultCodeEnum.DATA_ERROR);
+        }
+        return result.getData();
+    }
 }

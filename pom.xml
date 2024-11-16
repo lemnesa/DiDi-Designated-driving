@@ -23,6 +23,7 @@
         <module>server-gateway</module>
         <module>service-client</module>
         <module>drool</module>
+        <module>untitled</module>
     </modules>
 
     <properties>

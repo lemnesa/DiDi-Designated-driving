@@ -40,11 +40,19 @@ public class CustomerInfoController {
 		return Result.ok(customerLoginVo);
 	}
 
-
 	@Operation(summary = "更新客户微信手机号码")
 	@PostMapping("/updateWxPhoneNumber")
 	public Result<Boolean> updateWxPhoneNumber(@RequestBody UpdateWxPhoneForm updateWxPhoneForm) throws WxErrorException {
 		return Result.ok(customerInfoService.updateWxPhoneNumber(updateWxPhoneForm));
 	}
+
+	@Operation(summary = "获取客户的openid")
+	@GetMapping("/getCustomerOpenId/{customerId}")
+	public Result<String>getCustomerOpenId(@PathVariable Long customerId){
+		return Result.ok(customerInfoService.getCustomerOpenId(customerId));
+	}
+
+
+
 }
 

@@ -7,4 +7,6 @@ public interface CosService {
 
 
     CosUploadVo upload(MultipartFile multipartFile, String path);
+
+    CosUploadVo uploadFile(MultipartFile file, String path);
 }

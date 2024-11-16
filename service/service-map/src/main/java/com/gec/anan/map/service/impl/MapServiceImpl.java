@@ -40,6 +40,7 @@ public class MapServiceImpl implements MapService {
         map.put("key", key);
 
         JSONObject result = restTemplate.getForObject(url, JSONObject.class, map);
+        System.out.println("result"+result.toString());
         if(result.getIntValue("status") != 0) {
             throw new AnanException(ResultCodeEnum.MAP_FAIL);
         }

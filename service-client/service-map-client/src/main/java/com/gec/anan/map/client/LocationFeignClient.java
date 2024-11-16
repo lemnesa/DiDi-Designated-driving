@@ -1,12 +1,18 @@
 package com.gec.anan.map.client;
 
 import com.gec.anan.common.result.Result;
+import com.gec.anan.model.form.map.OrderServiceLocationForm;
+import com.gec.anan.model.form.map.SearchNearByDriverForm;
 import com.gec.anan.model.form.map.UpdateDriverLocationForm;
+import com.gec.anan.model.form.map.UpdateOrderLocationForm;
+import com.gec.anan.model.vo.map.NearByDriverVo;
+import com.gec.anan.model.vo.map.OrderLocationVo;
+import com.gec.anan.model.vo.map.OrderServiceLastLocationVo;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 @FeignClient(value = "service-map")
 public interface LocationFeignClient {
@@ -16,7 +22,7 @@ public interface LocationFeignClient {
      * @param updateDriverLocationForm
      * @return
      */
-    @PostMapping("/map/updateDriverLocation")
+    @PostMapping("/map/location/updateDriverLocation")
     public Result<Boolean> updateDriverLocation(@RequestBody UpdateDriverLocationForm updateDriverLocationForm);
 
     /**
@@ -26,4 +32,49 @@ public interface LocationFeignClient {
      */
     @DeleteMapping("/map/location/removeDriverLocation/{driverId}")
     Result<Boolean> removeDriverLocation(@PathVariable("driverId") Long driverId);
+
+    @PostMapping("/map/location/searchNearByDriver")
+    public Result<List<NearByDriverVo>> searchNearByDriver(@RequestBody SearchNearByDriverForm searchNearByDriverForm);
+
+
+    /**
+     * 司机赶往代驾起始点：更新订单地址到缓存
+     * @param updateOrderLocationForm
+     * @return
+     */
+    @PostMapping("/map/location/updateOrderLocationToCache")
+    Result<Boolean> updateOrderLocationToCache(@RequestBody UpdateOrderLocationForm updateOrderLocationForm);
+    /**
+     * 司机赶往代驾起始点：乘客端获取订单经纬度位置
+     * @param orderId
+     * @return
+     */
+    @GetMapping("/map/location/getCacheOrderLocation/{orderId}")
+    public Result<OrderLocationVo>getCacheOrderLocation(@PathVariable("orderId") Long orderId);
+
+    /**
+     * 开始代驾服务：保存代驾服务订单位置
+     * @param orderLocationServiceFormList
+     * @return
+     */
+    @PostMapping("/map/location/saveOrderServiceLocation")
+    Result<Boolean> saveOrderServiceLocation(@RequestBody List<OrderServiceLocationForm> orderLocationServiceFormList);
+
+    /**
+     * 代驾服务：获取订单服务最后一个位置信息
+     * @param orderId
+     * @return
+     */
+    @GetMapping("/map/location/getOrderServiceLastLocation/{orderId}")
+    Result<OrderServiceLastLocationVo> getOrderServiceLastLocation(@PathVariable Long orderId);
+
+    /**
+     * 代驾服务：计算订单实际里程
+     * @param orderId
+     * @return
+     */
+    @GetMapping("/map/location/calculateOrderRealDistance/{orderId}")
+    Result<BigDecimal> calculateOrderRealDistance(@PathVariable Long orderId);
+
+
 }

@@ -1,6 +1,7 @@
 package com.gec.anan.customer.client;
 
 import com.gec.anan.common.result.Result;
+import com.gec.anan.model.entity.customer.CustomerInfo;
 import com.gec.anan.model.form.customer.UpdateWxPhoneForm;
 import com.gec.anan.model.vo.customer.CustomerLoginVo;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -18,6 +19,14 @@ public interface CustomerInfoFeignClient {
      */
     @GetMapping("/customer/info/login/{code}")
     public Result<Long> login(@PathVariable String code);
+    /**
+     * 获取用户的信息
+     * @param customerId
+     * @return
+     */
+
+    @GetMapping("/customer/info/getCustomerInfo/{customerId}")
+    public Result<CustomerInfo> getCustomerInfo(@PathVariable Long customerId);
 
     /**
      * 获取用户登陆信息
@@ -35,4 +44,14 @@ public interface CustomerInfoFeignClient {
      */
     @PostMapping("/customer/info/updateWxPhoneNumber")
     Result<Boolean> updateWxPhoneNumber(@RequestBody UpdateWxPhoneForm updateWxPhoneForm);
+
+    /**
+     * 获取客户OpenId
+     * @param customerId
+     * @return
+     */
+    @GetMapping("/customer/info/getCustomerOpenId/{customerId}")
+    Result<String> getCustomerOpenId(@PathVariable("customerId") Long customerId);
+
+
 }

@@ -15,4 +15,5 @@ public interface CustomerInfoService extends IService<CustomerInfo> {
     Boolean updateWxPhoneNumber(UpdateWxPhoneForm updateWxPhoneForm) throws WxErrorException;
 
 
+    String getCustomerOpenId(Long customerId);
 }
